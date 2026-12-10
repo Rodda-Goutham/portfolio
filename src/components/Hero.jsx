@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import pictureImg from '../assets/Portfolio/picture.png';
+import pictureImg from '../assets/picture.png';
 
 const Hero = () => {
   const sectionRef = useRef(null);
@@ -10,13 +10,32 @@ const Hero = () => {
   const cursorDotRef = useRef(null);
   const cursorRingRef = useRef(null);
   const contentRef = useRef(null);
+  const [activeSection, setActiveSection] = useState('home');
 
-  const developerRoles = [
-    'FEATURE FILM // FULL-STACK ARCHITECT',
-    'ORIGINAL SERIES // AI & ML SPECIALIST',
-    'BLOCKBUSTER // DISTRIBUTED SYSTEMS',
-    'ACCLAIMED // ALGORITHMIC PROBLEM SOLVER'
+  const backgroundMessages = [
+    'WEBSITES FOR SMALL BUSINESSES',
+    'MADE FOR YOUR CUSTOMERS',
+    'YOUR BUSINESS, ONLINE',
+    'SIMPLE. CLEAR. YOURS.'
   ];
+
+  useEffect(() => {
+    const sectionIds = ['home', 'about', 'expertise', 'reviews', 'contact'];
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver((entries) => {
+      const visibleSection = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((first, second) => second.intersectionRatio - first.intersectionRatio)[0];
+
+      if (visibleSection) setActiveSection(visibleSection.target.id);
+    }, { rootMargin: '-25% 0px -65% 0px', threshold: 0 });
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -133,6 +152,7 @@ const Hero = () => {
 
   return (
     <section
+      id="home"
       ref={sectionRef}
       className="relative w-full h-screen bg-[#050505] overflow-hidden flex flex-col justify-between select-none cursor-none"
     >
@@ -152,7 +172,7 @@ const Hero = () => {
       <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-black/90 to-[#050505] z-0">
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden opacity-10">
           <div className="flex whitespace-nowrap animate-marquee">
-            {[...developerRoles, ...developerRoles].map((role, idx) => (
+            {[...backgroundMessages, ...backgroundMessages].map((role, idx) => (
               <span key={idx} className="text-[14vw] font-black text-red-600 mx-8 uppercase tracking-tighter">
                 {role} &bull;
               </span>
@@ -173,20 +193,6 @@ const Hero = () => {
       {/* 3. Main Content Layer */}
       <div ref={contentRef} className="relative z-20 w-full max-w-7xl mx-auto px-6 md:px-12 h-full flex flex-col justify-between pt-24 pb-12">
         
-        {/* Top Netflix Cinematic Badge */}
-        <div className="hero-anim-item flex items-center justify-between w-full">
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded bg-black/80 backdrop-blur-2xl border border-red-600/40 text-xs font-mono uppercase tracking-widest text-white shadow-2xl">
-            <span className="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
-            <span className="text-red-500 font-bold tracking-wider">NETFLIX DEVELOPER SERIES</span>
-            <span className="text-white/40">|</span>
-            <span className="text-white/80">SEASONS 2024 - 2026</span>
-          </div>
-          <div className="hidden md:flex items-center gap-2 text-xs font-mono text-white/50 tracking-wider">
-            <span className="px-2 py-0.5 border border-white/20 rounded bg-black/40">FULL-STACK 4K</span>
-            <span className="px-2 py-0.5 border border-white/20 rounded bg-black/40">AI / ML CERTIFIED</span>
-          </div>
-        </div>
-
         {/* Main Center Cinematic Stage Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 my-auto">
           
@@ -194,42 +200,33 @@ const Hero = () => {
           <div className="lg:col-span-5 flex flex-col items-start space-y-5 text-left">
             
             <div className="hero-anim-item flex items-center gap-3">
-              <span className="px-2.5 py-0.5 bg-red-600 text-white font-black text-xs rounded tracking-widest shadow-[0_0_20px_rgba(229,9,20,0.8)] animate-pulse">TOP 1%</span>
-              <span className="text-white/80 text-xs font-mono tracking-widest uppercase">Software Engineer & Problem Solver</span>
+              <span className="px-2.5 py-0.5 bg-red-600 text-white font-black text-xs rounded tracking-widest shadow-[0_0_20px_rgba(229,9,20,0.8)]">WEBSITE DESIGN & BUILD</span>
             </div>
 
             <h1 className="hero-anim-item text-5xl md:text-7xl font-black tracking-tighter text-white leading-[0.95] drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]">
-              SUSHMITA <br />
+              GOUTHAM <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-rose-600 to-red-700 drop-shadow-[0_0_35px_rgba(220,38,38,0.5)]">
-                DEV.ENGINE
+                YOUR BUSINESS, ONLINE
               </span>
             </h1>
 
-            <div className="hero-anim-item flex items-center gap-3 text-xs font-mono text-red-400 font-bold">
-              <span className="px-2 py-0.5 bg-red-500/10 border border-red-500/30 rounded text-red-500">99.9% Uptime</span>
-              <span className="text-white/40">•</span>
-              <span>React • Node.js • PostgreSQL</span>
-              <span className="text-white/40">•</span>
-              <span className="text-white/70">Docker & Cloud</span>
-            </div>
-
             <p className="hero-anim-item text-sm md:text-base text-white/80 font-light leading-relaxed max-w-md drop-shadow">
-              Architecting robust full-stack systems, building scalable multi-tenant SaaS platforms, and engineering cutting-edge AI integrations.
+              I build clear, attractive websites for small businesses and growing brands—so customers can find what they need, trust your business, and get in touch.
             </p>
 
-            {/* Action Button Set */}
+            {/* Project-first action */}
             <div className="hero-anim-item flex items-center gap-4 pt-2">
               <a
-                href="#projects"
+                href="#expertise"
                 className="px-8 py-3.5 bg-white text-black font-bold text-xs uppercase tracking-widest rounded hover:bg-red-600 hover:text-white transition-all duration-300 shadow-[0_10px_35px_rgba(255,255,255,0.3)] flex items-center gap-2 hover:scale-105 active:scale-95"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                   <path d="M8 5v14l11-7z" />
                 </svg>
-                View Projects
+                Explore Services
               </a>
               <a
-                href="#contact"
+                href="#reviews"
                 className="px-8 py-3.5 bg-neutral-900/80 text-white border border-white/20 font-bold text-xs uppercase tracking-widest rounded hover:bg-neutral-800 transition-all duration-300 shadow-xl backdrop-blur-md flex items-center gap-2 hover:scale-105 active:scale-95"
               >
                 <svg className="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24">
@@ -237,7 +234,7 @@ const Hero = () => {
                   <line x1="12" y1="8" x2="12" y2="12" />
                   <line x1="12" y1="16" x2="12.01" y2="16" />
                 </svg>
-                Contact Me
+                Client Reviews
               </a>
             </div>
           </div>
@@ -260,11 +257,6 @@ const Hero = () => {
                   className="absolute inset-[-50%] w-[200%] h-[200%] bg-gradient-to-tr from-transparent via-white/10 to-transparent pointer-events-none transform-gpu z-40"
                 ></div>
 
-                {/* Netflix Series Tag */}
-                <div className="absolute top-6 left-6 z-30 px-3 py-1 bg-red-600 text-white font-mono text-[10px] font-bold tracking-widest rounded shadow-xl">
-                  FEATURED DEV
-                </div>
-
                 <img
                   src={pictureImg}
                   alt="Developer Portrait"
@@ -274,12 +266,12 @@ const Hero = () => {
             </div>
           </div>
 
-          {/* Right Side: Technical Specs & Stack */}
+          {/* A personal introduction */}
           <div className="hero-anim-item lg:col-span-3 flex flex-col items-start lg:items-end space-y-4 text-left lg:text-right">
             <div className="p-5 bg-black/80 backdrop-blur-2xl border border-white/15 rounded-xl shadow-2xl max-w-xs">
-              <h3 className="text-xs font-mono uppercase tracking-widest text-red-500 font-bold mb-2">Core Stack & Awards</h3>
+              <h3 className="text-xs font-mono uppercase tracking-widest text-red-500 font-bold mb-2">A little about me</h3>
               <p className="text-xs text-white/80 leading-relaxed font-light">
-                Flipkart GRiD 7.0 Semi-Finalist, AlgoUniversity Tech Fellow, GitHub Foundations Certified.
+                Based in Hyderabad, I work with you to turn your idea into a website your customers can use with ease.
               </p>
             </div>
           </div>
@@ -287,9 +279,9 @@ const Hero = () => {
         </div>
 
         {/* Bottom Cinematic Ticker */}
-        <div className="hero-anim-item flex items-center justify-between text-xs font-mono text-white/50 tracking-widest uppercase">
-          <span>ENGINEERED FOR SCALABILITY</span>
-          <span>[ PORTFOLIO RELEASE v2.6 ]</span>
+        <div className="hero-anim-item flex items-center justify-between text-xs font-mono text-white/75 tracking-widest uppercase">
+          <span>MADE AROUND YOUR BUSINESS</span>
+          <a href="#reviews" className="text-red-400 hover:text-white transition-colors">Read client reviews ↓</a>
         </div>
       </div>
 
@@ -304,25 +296,37 @@ const Hero = () => {
         className="absolute top-0 left-0 z-50 pointer-events-none w-12 h-12 border border-red-600/60 rounded-full flex items-center justify-center backdrop-blur-[1px]"
       ></div>
 
-      {/* --- NETFLIX-THEMED DEVELOPER NAVBAR --- */}
-      <header className="absolute top-0 left-0 z-50 w-full max-w-7xl mx-auto px-6 md:px-12 py-6 flex items-center justify-between pointer-events-auto">
-        <div className="text-2xl font-black text-red-600 tracking-tighter flex items-center gap-2 drop-shadow-[0_2px_15px_rgba(229,9,20,0.9)]">
-          SUSHMITA<span className="w-1.5 h-1.5 rounded-full bg-white inline-block"></span>
+      {/* Portfolio navigation */}
+      <header className="fixed inset-x-0 top-0 z-[100] w-full border-b border-white/10 bg-[#050505]/85 backdrop-blur-xl pointer-events-auto">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-6 md:px-12">
+          <div className="text-2xl font-black text-red-600 tracking-tighter flex items-center gap-2 drop-shadow-[0_2px_15px_rgba(229,9,20,0.9)]">
+            GOUTHAM<span className="w-1.5 h-1.5 rounded-full bg-white inline-block"></span>
+          </div>
+          <nav className="hidden md:flex items-center gap-8 text-xs font-mono uppercase tracking-widest text-white/80">
+            {[
+              ['home', 'Home'],
+              ['about', 'About'],
+              ['expertise', 'Services'],
+              ['reviews', 'Reviews'],
+            ].map(([id, label]) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                aria-current={activeSection === id ? 'location' : undefined}
+                className={`transition-colors ${activeSection === id ? 'font-bold text-red-500' : 'hover:text-red-500'}`}
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+          <a
+            href="#contact"
+            aria-current={activeSection === 'contact' ? 'location' : undefined}
+            className={`px-5 py-2 rounded border font-bold text-xs uppercase tracking-widest transition-colors ${activeSection === 'contact' ? 'border-red-500 text-red-400' : 'border-white/20 text-white hover:border-red-500'}`}
+          >
+            Contact
+          </a>
         </div>
-        <nav className="hidden md:flex items-center gap-8 text-xs font-mono uppercase tracking-widest text-white/80">
-          <a href="#home" className="hover:text-red-500 transition-colors">Home</a>
-          <a href="#about" className="hover:text-red-500 transition-colors">About</a>
-          <a href="#expertise" className="hover:text-red-500 transition-colors">Expertise</a>
-          <a href="#skills" className="hover:text-red-500 transition-colors">Skills</a>
-          <a href="#projects" className="hover:text-red-500 transition-colors">Projects</a>
-          <a href="#contact" className="hover:text-red-500 transition-colors">Contact</a>
-        </nav>
-        <a
-          href="#hire"
-          className="px-5 py-2 rounded bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-widest transition-all duration-300 shadow-[0_0_20px_rgba(229,9,20,0.6)] hover:scale-105 active:scale-95"
-        >
-          Hire Me
-        </a>
       </header>
     </section>
   );

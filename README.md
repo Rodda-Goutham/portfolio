@@ -1,16 +1,53 @@
-# React + Vite
+# Portfolio site
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React and Vite website for Goutham's small-business website services. The client review form stores reviews in Supabase, and Vercel Functions serve the review API. New reviews stay private until approval.
 
-Currently, two official plugins are available:
+## Review storage setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Create a Supabase project on a plan that fits your expected use.
+2. Run `supabase/migrations/20261209000000_client_reviews.sql` in the Supabase SQL Editor.
+3. Copy the **Project URL** (an HTTPS URL such as `https://your-project-ref.supabase.co`) and the server-only `service_role` key from the Supabase project settings. `SUPABASE_URL` is the Project URL; do not use the Postgres connection string or database password.
+4. Set these Vercel environment variables for Production and Preview:
 
-## React Compiler
+   - `SUPABASE_URL`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `REVIEW_ADMIN_TOKEN` (use a long, unique secret)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Never prefix the Supabase service key with `VITE_`, put it in browser code, or commit it. The review photo bucket is private; the API only returns temporary photo links for approved reviews and the protected approval page.
 
-## Expanding the ESLint configuration
+Open `/admin/reviews`, enter `REVIEW_ADMIN_TOKEN`, then approve or decline the pending submissions. Approved reviews appear on the public page. Declined review photos are deleted.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Run locally
+
+Use Node.js 22.12 or later. Copy `.env.example` to `.env`, fill in the Project URL, `service_role` key, and admin token, then install dependencies and run:
+
+```sh
+npm install
+npm run dev
+```
+
+The Vite site proxies `/api` requests to the local API service, which uses the same Supabase database and private photo bucket as the Vercel Functions.
+
+The contact form currently uses the example WhatsApp number `919876543210`. Replace it in `src/components/Contact.jsx` or set `VITE_WHATSAPP_NUMBER` in `.env` locally and in Vercel. Use country code and digits only. This number is public in the website. Submitting the contact form opens WhatsApp with a prefilled enquiry; the visitor must press Send in WhatsApp to deliver it.
+
+## Deploy to Vercel
+
+Import the repository as a Vite project. The Vercel configuration builds `dist/`, routes the review API through the `api/` functions, and rewrites `/admin/reviews` to the single-page app.
+
+Vercel Hobby includes Functions and Blob within usage limits, but Vercel Hobby is limited to personal or non-commercial use. This portfolio promotes paid website services, so confirm that the Hobby plan is appropriate before using it for that purpose. Supabase Free projects can also pause after seven days with too little activity; restore a paused project in Supabase or use a plan that does not pause it.
+
+## Review API
+
+- `GET /api/reviews` returns approved reviews only.
+- `POST /api/reviews` validates and stores a review as pending.
+- `GET /api/admin/reviews` lists pending reviews and requires `Authorization: Bearer <REVIEW_ADMIN_TOKEN>`.
+- `POST /api/admin/reviews/:id/:action` approves or declines a pending review.
+
+Reviewers provide their name, a 1-to-5-star rating, a 10-to-1,200-character review, and a JPG, PNG, or WebP photo no larger than 2 MB. They must agree to public display if the review is approved.
+
+## Commands
+
+- `npm run dev` starts Vite and the local review API.
+- `npm run api` starts only the local review API.
+- `npm run build` creates the production website in `dist/`.
+- `npm run lint` checks the source files.

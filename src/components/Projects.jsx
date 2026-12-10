@@ -4,71 +4,55 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Authentic Project Data based on your engineering portfolio
+// Project details currently represented in the portfolio.
 const projectsData = [
   {
     title: "Notice Hub",
     category: "Full-Stack Architecture",
     description: "Consolidates university announcements and streamlines real-time student communication with high uptime.",
-    tags: ["React", "Node.js", "Express", "MongoDB"],
-    match: "99%",
-    episode: "S01 E01"
+    tags: ["React", "Node.js", "Express", "MongoDB"]
   },
   {
     title: "Multi-Tenant SaaS Platform",
     category: "Cloud & Distributed Systems",
     description: "Containerized enterprise SaaS featuring strict database isolation and granular role-based access control.",
-    tags: ["Docker", "PostgreSQL", "Node.js", "Express"],
-    match: "98%",
-    episode: "S01 E02"
+    tags: ["Docker", "PostgreSQL", "Node.js", "Express"]
   },
   {
     title: "Payment Gateway System",
     category: "Fintech Architecture",
     description: "Simulates complex transaction state management, webhook verification, and multi-method processing.",
-    tags: ["JavaScript", "PostgreSQL", "REST APIs", "Docker"],
-    match: "97%",
-    episode: "S01 E03"
+    tags: ["JavaScript", "PostgreSQL", "REST APIs", "Docker"]
   },
   {
     title: "Productivity Suite Extension",
     category: "Client-Side Engineering",
     description: "Custom Chrome extension built with Chrome APIs and advanced JavaScript for task automation and management.",
-    tags: ["JavaScript", "Chrome APIs", "Tailwind CSS", "HTML5"],
-    match: "99%",
-    episode: "S01 E04"
+    tags: ["JavaScript", "Chrome APIs", "Tailwind CSS", "HTML5"]
   },
   {
     title: "AI & ML Diagnostic Engine",
     category: "Artificial Intelligence",
     description: "Intelligent data processing pipeline leveraging machine learning models and NLP workflows.",
-    tags: ["Python", "Machine Learning", "NLP", "AWS"],
-    match: "96%",
-    episode: "S01 E05"
+    tags: ["Python", "Machine Learning", "NLP", "AWS"]
   },
   {
     title: "Algorithmic Problem Solver",
     category: "Competitive Programming",
     description: "Optimized data structure solutions across LeetCode, CodeChef, and GeeksforGeeks platforms.",
-    tags: ["Data Structures", "Algorithms", "C++", "JavaScript"],
-    match: "99%",
-    episode: "S01 E06"
+    tags: ["Data Structures", "Algorithms", "C++", "JavaScript"]
   },
   {
-    title: "Portfolio Cinematics v2.6",
+    title: "Interactive Portfolio",
     category: "UI/UX & Animation",
     description: "Award-winning dark studio interactive portfolio featuring GSAP physics and responsive layouts.",
-    tags: ["React", "GSAP", "Tailwind CSS", "Framer Motion"],
-    match: "100%",
-    episode: "S01 E07"
+    tags: ["React", "GSAP", "Tailwind CSS", "Framer Motion"]
   },
   {
     title: "Cloud CI/CD Pipeline",
     category: "DevOps & Infrastructure",
     description: "Automated deployment workflows using GitHub Actions and containerized Docker environments.",
-    tags: ["Docker", "GitHub Actions", "CI/CD", "Render"],
-    match: "98%",
-    episode: "S01 E08"
+    tags: ["Docker", "GitHub Actions", "CI/CD", "Render"]
   }
 ];
 
@@ -244,11 +228,17 @@ const Projects = () => {
 
   return (
     <section id="projects" ref={containerRef} className="bg-[#0b0b0b] min-h-[100svh] md:min-h-[170vh] relative font-sans overflow-x-clip text-white w-full flex items-center justify-center py-24 md:py-40 select-none">
+
+      <div className="absolute top-24 md:top-28 left-6 md:left-12 z-20 max-w-7xl">
+        <p className="text-xs font-mono uppercase tracking-[0.25em] text-red-400">Selected work</p>
+        <h2 className="mt-3 text-3xl md:text-5xl font-black tracking-tight">Projects shipped</h2>
+        <p className="mt-2 text-sm text-white/60">A closer look at products, platforms, and tools built.</p>
+      </div>
       
-      {/* Background Netflix Cinematic Title Watermark */}
+      {/* Project section title watermark */}
       <div className="absolute top-10 left-0 w-full flex items-start justify-center pointer-events-none z-0">
         <h1 className="text-[14vw] sm:text-[17vw] md:text-[20vw] font-black text-white/[0.03] tracking-tighter leading-none whitespace-nowrap uppercase">
-          ORIGINALS
+          PROJECTS
         </h1>
       </div>
 
@@ -269,7 +259,7 @@ const Projects = () => {
           >
             <div className="absolute -top-6 left-6 w-32 h-8 bg-[#1f1f1f] rounded-t-xl border-t border-red-600/30" />
             <div className="relative z-10 text-red-600 font-mono font-black text-2xl tracking-widest uppercase opacity-60">
-              ARCHIVE_SLOTS
+              SHIPPED_WORK
             </div>
           </div>
 
@@ -286,11 +276,10 @@ const Projects = () => {
                 {/* Top Card Header */}
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-red-500 bg-red-600/10 px-2.5 py-1 rounded border border-red-600/20">
-                    {project.episode}
+                    SELECTED PROJECT
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono text-red-400 font-bold">{project.match} Match</span>
-                    <span className="text-[10px] font-mono border border-white/30 px-1 text-white/70">HD</span>
+                    <span className="text-[10px] font-mono border border-white/20 px-2 py-1 text-white/60">PROJECT {String(i + 1).padStart(2, '0')}</span>
                   </div>
                 </div>
 
@@ -354,9 +343,9 @@ const Projects = () => {
             <div className="w-full h-full rounded-[24px] overflow-hidden border border-white/15 bg-[#141414] p-6 flex flex-col justify-between shadow-[0_20px_40px_rgba(0,0,0,0.9)]">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-mono font-bold tracking-widest text-red-500 bg-red-600/10 px-2 py-0.5 rounded">
-                  {project.episode}
+                  SELECTED PROJECT
                 </span>
-                <span className="text-xs font-mono text-red-400 font-bold">{project.match} Match</span>
+                <span className="text-[10px] font-mono text-white/60">PROJECT {String(i + 1).padStart(2, '0')}</span>
               </div>
               <div className="space-y-2">
                 <h3 className="text-xl font-black text-white">{project.title}</h3>
