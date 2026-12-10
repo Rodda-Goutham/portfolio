@@ -1,368 +1,245 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Project details currently represented in the portfolio.
-const projectsData = [
-  {
-    title: "Notice Hub",
-    category: "Full-Stack Architecture",
-    description: "Consolidates university announcements and streamlines real-time student communication with high uptime.",
-    tags: ["React", "Node.js", "Express", "MongoDB"]
-  },
-  {
-    title: "Multi-Tenant SaaS Platform",
-    category: "Cloud & Distributed Systems",
-    description: "Containerized enterprise SaaS featuring strict database isolation and granular role-based access control.",
-    tags: ["Docker", "PostgreSQL", "Node.js", "Express"]
-  },
-  {
-    title: "Payment Gateway System",
-    category: "Fintech Architecture",
-    description: "Simulates complex transaction state management, webhook verification, and multi-method processing.",
-    tags: ["JavaScript", "PostgreSQL", "REST APIs", "Docker"]
-  },
-  {
-    title: "Productivity Suite Extension",
-    category: "Client-Side Engineering",
-    description: "Custom Chrome extension built with Chrome APIs and advanced JavaScript for task automation and management.",
-    tags: ["JavaScript", "Chrome APIs", "Tailwind CSS", "HTML5"]
-  },
-  {
-    title: "AI & ML Diagnostic Engine",
-    category: "Artificial Intelligence",
-    description: "Intelligent data processing pipeline leveraging machine learning models and NLP workflows.",
-    tags: ["Python", "Machine Learning", "NLP", "AWS"]
-  },
-  {
-    title: "Algorithmic Problem Solver",
-    category: "Competitive Programming",
-    description: "Optimized data structure solutions across LeetCode, CodeChef, and GeeksforGeeks platforms.",
-    tags: ["Data Structures", "Algorithms", "C++", "JavaScript"]
-  },
-  {
-    title: "Interactive Portfolio",
-    category: "UI/UX & Animation",
-    description: "Award-winning dark studio interactive portfolio featuring GSAP physics and responsive layouts.",
-    tags: ["React", "GSAP", "Tailwind CSS", "Framer Motion"]
-  },
-  {
-    title: "Cloud CI/CD Pipeline",
-    category: "DevOps & Infrastructure",
-    description: "Automated deployment workflows using GitHub Actions and containerized Docker environments.",
-    tags: ["Docker", "GitHub Actions", "CI/CD", "Render"]
-  }
-];
+const ProjectCard = ({ project, number }) => (
+  <article className="group relative flex h-full min-h-[330px] flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#141414]/95 p-6 shadow-[0_25px_50px_rgba(0,0,0,0.7)] transition-colors hover:border-red-500/70 md:p-7">
+    {project.imageUrl && (
+      <img src={project.imageUrl} alt={`${project.title} website preview`} loading="lazy" className="-mx-6 -mt-6 mb-6 h-40 w-[calc(100%+3rem)] border-b border-white/10 bg-black/40 object-cover md:-mx-7 md:-mt-7 md:w-[calc(100%+3.5rem)]" />
+    )}
+    <div className="flex items-center justify-between gap-3">
+      <span className="rounded border border-red-500/25 bg-red-600/10 px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-widest text-red-300">
+        {project.category}
+      </span>
+      <span className="text-[10px] font-mono tracking-widest text-white/55">{String(number).padStart(2, '0')}</span>
+    </div>
+
+    <div className="my-auto py-5">
+      <h3 className="text-xl font-black tracking-tight text-white transition-colors group-hover:text-red-300 md:text-2xl">{project.title}</h3>
+      <p className="mt-3 line-clamp-4 text-sm font-light leading-relaxed text-white/80">{project.description}</p>
+    </div>
+
+    {project.highlights.length > 0 && (
+      <ul className="flex flex-wrap gap-2 border-t border-white/10 pt-4">
+        {project.highlights.slice(0, 5).map((highlight) => (
+          <li key={highlight} className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[10px] text-white/75">{highlight}</li>
+        ))}
+      </ul>
+    )}
+
+    {project.websiteUrl && (
+      <a href={project.websiteUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex w-fit items-center gap-2 text-sm font-semibold text-red-300 transition-colors hover:text-white">
+        Visit website <span aria-hidden="true">↗</span>
+      </a>
+    )}
+    <span aria-hidden="true" className="pointer-events-none absolute bottom-4 right-4 h-2 w-2 rounded-full bg-red-600 shadow-[0_0_12px_#E50914]" />
+  </article>
+);
 
 const Projects = () => {
-  const containerRef = useRef(null);
-  const folderBackRef = useRef(null);
-  const folderFrontRef = useRef(null);
-  const cardsRef = useRef([]);
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const sectionRef = useRef(null);
+  const desktopStageRef = useRef(null);
+  const desktopCardsRef = useRef([]);
   const mobileCardsRef = useRef([]);
+  const desktopFolderFrontRef = useRef(null);
+  const mobileFolderFrontRef = useRef(null);
   const mobileCarouselRef = useRef(null);
 
+  const loadProjects = async (signal) => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await fetch('/api/projects', { signal });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Projects could not be loaded.');
+      setProjects(result.projects);
+    } catch (requestError) {
+      if (requestError.name !== 'AbortError') setError(requestError.message);
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    let ctx = gsap.context(() => {
-      // Set initial origins (Centered in viewport)
-      gsap.set([folderBackRef.current, folderFrontRef.current], { 
-        xPercent: -50, 
-        yPercent: -50 
+    const controller = new AbortController();
+    fetch('/api/projects', { signal: controller.signal })
+      .then(async (response) => ({ response, result: await response.json() }))
+      .then(({ response, result }) => {
+        if (!response.ok) throw new Error(result.error || 'Projects could not be loaded.');
+        setProjects(result.projects);
+      })
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') setError(requestError.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
       });
-      gsap.set(folderFrontRef.current, { transformOrigin: "bottom center" });
-      
-      const getGridPos = (index) => {
-        let row, col;
-        if (index < 3) { row = 0; col = index; }
-        else if (index === 3) { row = 1; col = 0; }
-        else if (index === 4) { row = 1; col = 2; }
-        else { row = 2; col = index - 5; }
-        return { row, col };
-      };
-
-      cardsRef.current.forEach((card) => {
-        gsap.set(card, {
-          xPercent: -50,
-          yPercent: -50,
-          rotation: gsap.utils.random(-6, 6),
-          scale: 0.85,
-          x: 0,
-          y: 0,
-        });
-      });
-
-      let mm = gsap.matchMedia();
-
-      mm.add({
-        isDesktop: "(min-width: 768px)",
-        isMobile: "(max-width: 767px)"
-      }, (context) => {
-        let { isDesktop, isMobile } = context.conditions;
-
-        if (isDesktop) {
-          let floatTween;
-
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: containerRef.current,
-              start: "top 50%", 
-              end: "bottom 50%",
-              toggleActions: "play reverse play reverse",
-              onEnter: () => { if (floatTween) floatTween.kill(); },
-              onEnterBack: () => { if (floatTween) floatTween.kill(); },
-              onLeave: () => { if (floatTween) floatTween.kill(); },
-              onLeaveBack: () => { if (floatTween) floatTween.kill(); }
-            },
-            onComplete: () => {
-              floatTween = gsap.to(cardsRef.current, {
-                y: "+=12",
-                rotation: "+=1",
-                duration: 3.5,
-                yoyo: true,
-                repeat: -1,
-                ease: "sine.inOut",
-                stagger: { amount: 1.5, from: "random" }
-              });
-            }
-          });
-
-          // 1. Folder opens with smooth rotation
-          tl.to(folderFrontRef.current, {
-            rotationX: -130,
-            duration: 1.2,
-            ease: "power3.inOut"
-          });
-
-          // 2. Cards rise up collectively
-          tl.to(cardsRef.current, {
-            y: -140,
-            scale: 0.9,
-            zIndex: 70,
-            duration: 0.6,
-            stagger: 0.04,
-            ease: "back.out(1.2)"
-          }, "-=0.6");
-
-          // 3. Cards magically spread out into an ultra-clean blockbuster grid layout
-          tl.to(cardsRef.current, {
-            x: (i) => {
-              const w = Math.max(...cardsRef.current.map(c => c?.offsetWidth || 0)) || 360;
-              const gap = 40;
-              const { col } = getGridPos(i);
-              return (col - 1) * (w + gap);
-            },
-            y: (i) => {
-              const h = Math.max(...cardsRef.current.map(c => c?.offsetHeight || 0)) || 240;
-              const gap = 40;
-              const { row } = getGridPos(i);
-              return (row - 1) * (h + gap);
-            },
-            rotation: () => gsap.utils.random(-3, 3),
-            scale: 1,
-            duration: 1.4,
-            stagger: { amount: 0.4, from: "center" },
-            ease: "expo.out"
-          }, "-=0.2");
-        }
-
-        if (isMobile) {
-          const cardW = window.innerWidth * 0.8;
-          const gap = 20;
-          
-          mobileCardsRef.current.forEach((card, i) => {
-            gsap.set(card, {
-              x: -(i * (cardW + gap)), 
-              y: 0,
-              scale: 0.4,
-              opacity: 0,
-              rotation: gsap.utils.random(-15, 15)
-            });
-          });
-
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: containerRef.current,
-              start: "top 60%",
-            }
-          });
-
-          tl.to(folderFrontRef.current, {
-            rotationX: -130,
-            duration: 0.8,
-            ease: "power3.inOut"
-          });
-
-          tl.to(mobileCardsRef.current, {
-            y: -100,
-            opacity: 1,
-            scale: 0.85,
-            duration: 0.6,
-            stagger: 0.05,
-            ease: "back.out(1.2)"
-          }, "-=0.4");
-
-          tl.to(mobileCardsRef.current, {
-            x: 0,
-            y: 0,
-            rotation: 0,
-            scale: (i) => i === 0 ? 1 : 0.92,
-            opacity: (i) => i === 0 ? 1 : 0.5,
-            duration: 0.8,
-            stagger: 0.08,
-            ease: "expo.out",
-            onComplete: () => {
-              if (mobileCarouselRef.current) {
-                mobileCarouselRef.current.style.overflowX = 'auto';
-                mobileCarouselRef.current.style.pointerEvents = 'auto';
-              }
-            }
-          }, "-=0.2");
-        }
-      });
-    }, containerRef);
-
-    return () => ctx.revert();
+    return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    if (loading || error || projects.length === 0) return undefined;
+
+    let floatTween;
+    const media = gsap.matchMedia();
+    const context = gsap.context(() => {
+      media.add('(min-width: 768px)', () => {
+        const stage = desktopStageRef.current;
+        const cards = desktopCardsRef.current.filter(Boolean);
+        const folder = desktopFolderFrontRef.current;
+        if (!stage || !folder || !cards.length) return undefined;
+
+        const stageBounds = stage.getBoundingClientRect();
+        const centerX = stageBounds.left + stageBounds.width / 2;
+        const centerY = stageBounds.top + stageBounds.height / 2;
+        cards.forEach((card, index) => {
+          const bounds = card.getBoundingClientRect();
+          gsap.set(card, {
+            x: centerX - (bounds.left + bounds.width / 2),
+            y: centerY - (bounds.top + bounds.height / 2),
+            scale: 0.42,
+            rotation: gsap.utils.random(-8, 8),
+            opacity: 0,
+            zIndex: index + 1,
+          });
+        });
+        gsap.set(folder, { rotationX: 0, transformOrigin: 'bottom center' });
+
+        const timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 55%',
+            end: 'bottom 50%',
+            toggleActions: 'play reverse play reverse',
+            onEnter: () => floatTween?.kill(),
+            onEnterBack: () => floatTween?.kill(),
+            onLeave: () => floatTween?.kill(),
+            onLeaveBack: () => floatTween?.kill(),
+          },
+          onComplete: () => {
+            floatTween = gsap.to(cards, {
+              y: '+=8',
+              rotation: '+=0.5',
+              duration: 3.2,
+              yoyo: true,
+              repeat: -1,
+              stagger: { amount: 1.2, from: 'random' },
+              ease: 'sine.inOut',
+            });
+          },
+        });
+
+        timeline
+          .to(folder, { rotationX: -130, duration: 1, ease: 'power3.inOut' })
+          .to(cards, { opacity: 1, scale: 0.78, y: '-=55', duration: 0.55, stagger: 0.045, ease: 'back.out(1.2)' }, '-=0.35')
+          .to(cards, { x: 0, y: 0, rotation: 0, scale: 1, duration: 1.2, stagger: { amount: 0.35, from: 'center' }, ease: 'expo.out' }, '-=0.1');
+        return () => timeline.kill();
+      });
+
+      media.add('(max-width: 767px)', () => {
+        const cards = mobileCardsRef.current.filter(Boolean);
+        const folder = mobileFolderFrontRef.current;
+        if (!folder || !cards.length) return undefined;
+
+        const cardStep = Math.min(window.innerWidth * 0.82, 390) + 20;
+        cards.forEach((card, index) => {
+          gsap.set(card, { x: -index * cardStep, y: 35, scale: 0.65, rotation: gsap.utils.random(-8, 8), opacity: 0 });
+        });
+        gsap.set(folder, { rotationX: 0, transformOrigin: 'bottom center' });
+
+        const timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 60%',
+            toggleActions: 'play none none reverse',
+          },
+          onComplete: () => {
+            if (mobileCarouselRef.current) mobileCarouselRef.current.style.pointerEvents = 'auto';
+          },
+        });
+
+        timeline
+          .to(folder, { rotationX: -130, duration: 0.8, ease: 'power3.inOut' })
+          .to(cards, { opacity: 1, y: -35, scale: 0.84, duration: 0.55, stagger: 0.05, ease: 'back.out(1.2)' }, '-=0.3')
+          .to(cards, { x: 0, y: 0, rotation: 0, scale: 1, duration: 0.8, stagger: 0.07, ease: 'expo.out' }, '-=0.15');
+        return () => timeline.kill();
+      });
+    }, sectionRef);
+
+    return () => {
+      floatTween?.kill();
+      context.revert();
+      media.revert();
+    };
+  }, [error, loading, projects]);
+
   return (
-    <section id="projects" ref={containerRef} className="bg-[#0b0b0b] min-h-[100svh] md:min-h-[170vh] relative font-sans overflow-x-clip text-white w-full flex items-center justify-center py-24 md:py-40 select-none">
+    <section ref={sectionRef} id="projects" className="relative min-h-screen overflow-hidden bg-[#0b0b0b] px-6 py-24 text-white md:px-12 md:py-32">
+      <div className="pointer-events-none absolute -right-24 top-12 h-80 w-80 rounded-full bg-red-600/10 blur-[120px]" />
+      <div className="relative z-20 mx-auto max-w-7xl">
+        <p className="text-xs font-mono uppercase tracking-[0.25em] text-red-400">Work delivered</p>
+        <h2 className="mt-3 text-3xl font-black tracking-tight md:text-5xl">Projects shipped</h2>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/80 md:text-base">
+          A selection of websites built for real businesses and the people they serve.
+        </p>
 
-      <div className="absolute top-24 md:top-28 left-6 md:left-12 z-20 max-w-7xl">
-        <p className="text-xs font-mono uppercase tracking-[0.25em] text-red-400">Selected work</p>
-        <h2 className="mt-3 text-3xl md:text-5xl font-black tracking-tight">Projects shipped</h2>
-        <p className="mt-2 text-sm text-white/60">A closer look at products, platforms, and tools built.</p>
-      </div>
-      
-      {/* Project section title watermark */}
-      <div className="absolute top-10 left-0 w-full flex items-start justify-center pointer-events-none z-0">
-        <h1 className="text-[14vw] sm:text-[17vw] md:text-[20vw] font-black text-white/[0.03] tracking-tighter leading-none whitespace-nowrap uppercase">
-          PROJECTS
-        </h1>
-      </div>
-
-      {/* Ambient Crimson Glow behind folder */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[55vw] h-[55vw] bg-red-600/15 rounded-full blur-[160px] pointer-events-none z-0" />
-
-      {/* Main Perspective Container */}
-      <div className="mt-12 relative w-full max-w-7xl h-full flex items-center justify-center perspective-[2000px] z-10">
-        
-        {/* Origin Container */}
-        <div className="relative w-0 h-0 transform-style-3d">
-          
-          {/* Folder Back */}
-          <div 
-            ref={folderBackRef}
-            className="absolute w-[85vw] md:w-[32vw] max-w-[380px] aspect-video bg-[#141414] rounded-[24px] border border-red-600/40 shadow-[0_20px_50px_rgba(229,9,20,0.25)] flex items-center justify-center"
-            style={{ zIndex: 5 }}
-          >
-            <div className="absolute -top-6 left-6 w-32 h-8 bg-[#1f1f1f] rounded-t-xl border-t border-red-600/30" />
-            <div className="relative z-10 text-red-600 font-mono font-black text-2xl tracking-widest uppercase opacity-60">
-              SHIPPED_WORK
-            </div>
+        {loading ? (
+          <p className="mt-10 text-sm text-white/80" role="status">Loading projects…</p>
+        ) : error ? (
+          <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-6" role="status">
+            <p className="text-sm text-white/85">{error}</p>
+            <button type="button" onClick={() => loadProjects()} className="mt-4 text-sm font-semibold text-red-300 hover:text-white">Try again</button>
           </div>
-
-          {/* Desktop Project Cards */}
-          {projectsData.map((project, i) => (
-            <div 
-              key={i}
-              ref={el => cardsRef.current[i] = el}
-              className="hidden md:block absolute w-[80vw] md:w-[33vw] max-w-[380px] aspect-[16/10] will-change-transform"
-              style={{ zIndex: 10 + i }}
-            >
-              <div className="w-full h-full rounded-[24px] overflow-hidden border border-white/15 bg-[#141414]/95 backdrop-blur-2xl shadow-[0_25px_50px_rgba(0,0,0,0.9)] transition-all duration-500 group hover:scale-[1.04] hover:border-red-600 hover:shadow-[0_35px_80px_rgba(229,9,20,0.35)] hover:-translate-y-2 cursor-pointer relative z-10 p-7 flex flex-col justify-between">
-                
-                {/* Top Card Header */}
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-red-500 bg-red-600/10 px-2.5 py-1 rounded border border-red-600/20">
-                    SELECTED PROJECT
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono border border-white/20 px-2 py-1 text-white/60">PROJECT {String(i + 1).padStart(2, '0')}</span>
+        ) : projects.length ? (
+          <>
+            <div ref={desktopStageRef} className="relative mx-auto mt-12 hidden max-w-7xl px-2 md:block md:min-h-[720px]">
+              <div className="grid grid-cols-2 items-stretch gap-6 lg:grid-cols-3">
+                {projects.map((project, index) => (
+                  <div key={project.id} ref={(element) => { desktopCardsRef.current[index] = element; }} className="relative min-w-0 will-change-transform">
+                    <ProjectCard project={project} number={index + 1} />
                   </div>
-                </div>
-
-                {/* Middle Title & Description */}
-                <div className="space-y-2 my-auto">
-                  <div className="text-[11px] font-mono uppercase tracking-widest text-white/40">
-                    {project.category}
-                  </div>
-                  <h3 className="text-2xl font-black text-white tracking-tight group-hover:text-red-500 transition-colors duration-300">
-                    {project.title}
-                  </h3>
-                  <p className="text-xs text-white/70 font-light leading-relaxed line-clamp-2">
-                    {project.description}
-                  </p>
-                </div>
-
-                {/* Bottom Tech Tags */}
-                <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/10">
-                  {project.tags.map((tag, tIdx) => (
-                    <span key={tIdx} className="text-[10px] font-mono text-white/70 bg-white/5 px-2 py-0.5 rounded group-hover:border-red-600/30 transition-colors">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Red Glowing Corner Accent */}
-                <div className="absolute bottom-4 right-4 w-2 h-2 rounded-full bg-red-600 group-hover:shadow-[0_0_15px_#E50914] transition-all" />
-              </div>
-            </div>
-          ))}
-
-          {/* Folder Front Flap */}
-          <div 
-            ref={folderFrontRef}
-            className="absolute w-[85vw] md:w-[32vw] max-w-[380px] aspect-video pointer-events-none will-change-transform"
-            style={{ zIndex: 60 }}
-          >
-            <div className="absolute bottom-0 w-full h-[85%] bg-[#1c1c1c] rounded-b-[24px] rounded-t-md shadow-[0_-5px_20px_rgba(0,0,0,0.8)] flex flex-col justify-end p-6 border-t border-red-600/40">
-              <div className="w-20 h-1.5 bg-white/20 rounded-full mx-auto mb-2" />
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      {/* Mobile Swipeable Carousel */}
-      <div 
-        ref={mobileCarouselRef}
-        className="md:hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-screen h-auto py-12 flex items-center gap-6 px-[12.5vw] pointer-events-none z-[100] snap-x snap-mandatory overflow-x-hidden hide-scrollbar"
-      >
-        <style>{`
-          .hide-scrollbar::-webkit-scrollbar { display: none; }
-          .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        `}</style>
-        {projectsData.map((project, i) => (
-          <div 
-            key={`mob-${i}`}
-            ref={el => mobileCardsRef.current[i] = el}
-            className="shrink-0 w-[78vw] aspect-[16/11] snap-center will-change-transform relative z-10"
-          >
-            <div className="w-full h-full rounded-[24px] overflow-hidden border border-white/15 bg-[#141414] p-6 flex flex-col justify-between shadow-[0_20px_40px_rgba(0,0,0,0.9)]">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono font-bold tracking-widest text-red-500 bg-red-600/10 px-2 py-0.5 rounded">
-                  SELECTED PROJECT
-                </span>
-                <span className="text-[10px] font-mono text-white/60">PROJECT {String(i + 1).padStart(2, '0')}</span>
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-xl font-black text-white">{project.title}</h3>
-                <p className="text-xs text-white/70 font-light line-clamp-2">{project.description}</p>
-              </div>
-              <div className="flex flex-wrap gap-1 pt-2 border-t border-white/10">
-                {project.tags.slice(0, 3).map((tag, tIdx) => (
-                  <span key={tIdx} className="text-[10px] font-mono text-white/60 bg-white/5 px-2 py-0.5 rounded">
-                    {tag}
-                  </span>
                 ))}
               </div>
-            </div>
-          </div>
-        ))}
-      </div>
 
+              <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 aspect-video w-[min(75vw,380px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-red-500/35 bg-[#141414] shadow-[0_20px_50px_rgba(229,9,20,0.22)]">
+                <div className="absolute -top-5 left-6 h-7 w-32 rounded-t-xl border-t border-red-500/30 bg-[#1f1f1f]" />
+                <div className="absolute inset-0 flex items-center justify-center text-xl font-black tracking-[0.25em] text-red-500/70">SHIPPED WORK</div>
+              </div>
+              <div ref={desktopFolderFrontRef} className="pointer-events-none absolute left-1/2 top-1/2 z-30 aspect-video w-[min(75vw,380px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border-t border-red-500/40 bg-[#1c1c1c] shadow-[0_-8px_24px_rgba(0,0,0,0.8)] [backface-visibility:hidden]">
+                <div className="absolute bottom-0 left-0 h-[82%] w-full rounded-b-3xl bg-[#1c1c1c]" />
+                <div className="absolute bottom-5 left-1/2 h-1.5 w-20 -translate-x-1/2 rounded-full bg-white/20" />
+              </div>
+            </div>
+
+            <div className="relative mt-10 h-[470px] overflow-hidden md:hidden">
+              <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 aspect-video w-[min(80vw,360px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-red-500/35 bg-[#141414] shadow-[0_20px_45px_rgba(229,9,20,0.2)]">
+                <div className="absolute -top-5 left-6 h-7 w-28 rounded-t-xl border-t border-red-500/30 bg-[#1f1f1f]" />
+                <div className="absolute inset-0 flex items-center justify-center text-lg font-black tracking-[0.2em] text-red-500/70">SHIPPED WORK</div>
+              </div>
+              <div ref={mobileCarouselRef} className="absolute inset-x-0 top-1/2 z-20 flex -translate-y-1/2 snap-x snap-mandatory gap-5 overflow-x-auto px-[9vw] pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ pointerEvents: 'none' }}>
+                {projects.map((project, index) => (
+                  <div key={`mobile-${project.id}`} ref={(element) => { mobileCardsRef.current[index] = element; }} className="w-[82vw] max-w-[390px] shrink-0 snap-center will-change-transform">
+                    <ProjectCard project={project} number={index + 1} />
+                  </div>
+                ))}
+              </div>
+              <div ref={mobileFolderFrontRef} className="pointer-events-none absolute left-1/2 top-1/2 z-30 aspect-video w-[min(80vw,360px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border-t border-red-500/40 bg-[#1c1c1c] shadow-[0_-8px_24px_rgba(0,0,0,0.8)] [backface-visibility:hidden]">
+                <div className="absolute bottom-0 left-0 h-[82%] w-full rounded-b-3xl bg-[#1c1c1c]" />
+                <div className="absolute bottom-5 left-1/2 h-1.5 w-20 -translate-x-1/2 rounded-full bg-white/20" />
+              </div>
+            </div>
+          </>
+        ) : (
+          <p className="mt-10 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-6 text-sm text-white/80">
+            Completed websites will be added here as projects are ready to share.
+          </p>
+        )}
+      </div>
     </section>
   );
 };

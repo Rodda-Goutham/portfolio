@@ -20,7 +20,7 @@ const Hero = () => {
   ];
 
   useEffect(() => {
-    const sectionIds = ['home', 'about', 'expertise', 'reviews', 'contact'];
+    const sectionIds = ['home', 'about', 'expertise', 'projects', 'reviews', 'contact'];
     const sections = sectionIds
       .map((id) => document.getElementById(id))
       .filter(Boolean);
@@ -307,6 +307,7 @@ const Hero = () => {
               ['home', 'Home'],
               ['about', 'About'],
               ['expertise', 'Services'],
+              ['projects', 'Projects'],
               ['reviews', 'Reviews'],
             ].map(([id, label]) => (
               <a

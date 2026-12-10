@@ -5,7 +5,7 @@ React and Vite website for Goutham's small-business website services. The client
 ## Review storage setup
 
 1. Create a Supabase project on a plan that fits your expected use.
-2. Run `supabase/migrations/20261209000000_client_reviews.sql` in the Supabase SQL Editor.
+2. Run both SQL files in `supabase/migrations/` in the Supabase SQL Editor: the client reviews migration and the portfolio projects migration.
 3. Copy the **Project URL** (an HTTPS URL such as `https://your-project-ref.supabase.co`) and the server-only `service_role` key from the Supabase project settings. `SUPABASE_URL` is the Project URL; do not use the Postgres connection string or database password.
 4. Set these Vercel environment variables for Production and Preview:
 
@@ -15,7 +15,9 @@ React and Vite website for Goutham's small-business website services. The client
 
 Never prefix the Supabase service key with `VITE_`, put it in browser code, or commit it. The review photo bucket is private; the API only returns temporary photo links for approved reviews and the protected approval page.
 
-Open `/admin/reviews`, enter `REVIEW_ADMIN_TOKEN`, then approve or decline the pending submissions. Approved reviews appear on the public page. Declined review photos are deleted.
+Open `/admin/reviews`, enter `REVIEW_ADMIN_TOKEN`, then approve or decline pending submissions. Approved reviews appear on the public page. Declined review photos are deleted.
+
+Open `/admin/projects` with the same token to add, edit, hide, or delete project entries. Project names, website type, description, optional highlights, public website links, and optional public screenshot links are stored in Supabase. Published entries appear in the Projects section; hidden entries remain in the admin list.
 
 ## Run locally
 
@@ -40,8 +42,10 @@ Vercel Hobby includes Functions and Blob within usage limits, but Vercel Hobby i
 
 - `GET /api/reviews` returns approved reviews only.
 - `POST /api/reviews` validates and stores a review as pending.
+- `GET /api/projects` returns published portfolio projects.
 - `GET /api/admin/reviews` lists pending reviews and requires `Authorization: Bearer <REVIEW_ADMIN_TOKEN>`.
 - `POST /api/admin/reviews/:id/:action` approves or declines a pending review.
+- `/api/admin/projects` supports authenticated project listing and creation; `/api/admin/projects/:id` supports authenticated editing and deletion.
 
 Reviewers provide their name, a 1-to-5-star rating, a 10-to-1,200-character review, and a JPG, PNG, or WebP photo no larger than 2 MB. They must agree to public display if the review is approved.
 

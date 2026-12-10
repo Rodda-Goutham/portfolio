@@ -17,6 +17,7 @@ const Footer = () => {
           {/* Quick Navigation Links */}
           <nav className="flex flex-wrap gap-6 md:gap-8 text-xs font-mono uppercase tracking-widest text-white/85">
             <a href="#expertise" className="hover:text-red-500 transition-colors">Services</a>
+            <a href="#projects" className="hover:text-red-500 transition-colors">Projects</a>
             <a href="#reviews" className="hover:text-red-500 transition-colors">Reviews</a>
             <a href="#contact" className="hover:text-red-500 transition-colors">Contact</a>
           </nav>

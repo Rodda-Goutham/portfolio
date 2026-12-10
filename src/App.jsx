@@ -4,8 +4,10 @@ import CustomCursor from './components/CustomCursor';
 import Hero from './components/Hero';
 import About from './components/About';
 import Expertise from './components/Expertise';
+import Projects from './components/Projects';
 import ClientReviews from './components/ClientReviews';
 import ReviewAdmin from './components/ReviewAdmin';
+import ProjectAdmin from './components/ProjectAdmin';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 
@@ -14,6 +16,9 @@ function App() {
 
   if (window.location.pathname === '/admin/reviews') {
     return <ReviewAdmin />;
+  }
+  if (window.location.pathname === '/admin/projects') {
+    return <ProjectAdmin />;
   }
 
   return (
@@ -28,6 +33,7 @@ function App() {
       <Hero />
       <About />
       <Expertise />
+      <Projects />
       <ClientReviews />
       <Contact />
       <Footer />
