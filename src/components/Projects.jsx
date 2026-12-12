@@ -46,8 +46,6 @@ const Projects = () => {
   const desktopStageRef = useRef(null);
   const desktopCardsRef = useRef([]);
   const mobileCardsRef = useRef([]);
-  const desktopFolderFrontRef = useRef(null);
-  const mobileFolderFrontRef = useRef(null);
   const mobileCarouselRef = useRef(null);
 
   const loadProjects = async (signal) => {
@@ -91,8 +89,7 @@ const Projects = () => {
       media.add('(min-width: 768px)', () => {
         const stage = desktopStageRef.current;
         const cards = desktopCardsRef.current.filter(Boolean);
-        const folder = desktopFolderFrontRef.current;
-        if (!stage || !folder || !cards.length) return undefined;
+        if (!stage || !cards.length) return undefined;
 
         const stageBounds = stage.getBoundingClientRect();
         const centerX = stageBounds.left + stageBounds.width / 2;
@@ -108,8 +105,6 @@ const Projects = () => {
             zIndex: index + 1,
           });
         });
-        gsap.set(folder, { rotationX: 0, transformOrigin: 'bottom center' });
-
         const timeline = gsap.timeline({
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -135,23 +130,19 @@ const Projects = () => {
         });
 
         timeline
-          .to(folder, { rotationX: -130, duration: 1, ease: 'power3.inOut' })
-          .to(cards, { opacity: 1, scale: 0.78, y: '-=55', duration: 0.55, stagger: 0.045, ease: 'back.out(1.2)' }, '-=0.35')
+          .to(cards, { opacity: 1, scale: 0.78, y: '-=55', duration: 0.55, stagger: 0.045, ease: 'back.out(1.2)' })
           .to(cards, { x: 0, y: 0, rotation: 0, scale: 1, duration: 1.2, stagger: { amount: 0.35, from: 'center' }, ease: 'expo.out' }, '-=0.1');
         return () => timeline.kill();
       });
 
       media.add('(max-width: 767px)', () => {
         const cards = mobileCardsRef.current.filter(Boolean);
-        const folder = mobileFolderFrontRef.current;
-        if (!folder || !cards.length) return undefined;
+        if (!cards.length) return undefined;
 
         const cardStep = Math.min(window.innerWidth * 0.82, 390) + 20;
         cards.forEach((card, index) => {
           gsap.set(card, { x: -index * cardStep, y: 35, scale: 0.65, rotation: gsap.utils.random(-8, 8), opacity: 0 });
         });
-        gsap.set(folder, { rotationX: 0, transformOrigin: 'bottom center' });
-
         const timeline = gsap.timeline({
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -164,8 +155,7 @@ const Projects = () => {
         });
 
         timeline
-          .to(folder, { rotationX: -130, duration: 0.8, ease: 'power3.inOut' })
-          .to(cards, { opacity: 1, y: -35, scale: 0.84, duration: 0.55, stagger: 0.05, ease: 'back.out(1.2)' }, '-=0.3')
+          .to(cards, { opacity: 1, y: -35, scale: 0.84, duration: 0.55, stagger: 0.05, ease: 'back.out(1.2)' })
           .to(cards, { x: 0, y: 0, rotation: 0, scale: 1, duration: 0.8, stagger: 0.07, ease: 'expo.out' }, '-=0.15');
         return () => timeline.kill();
       });
@@ -206,31 +196,15 @@ const Projects = () => {
                 ))}
               </div>
 
-              <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 aspect-video w-[min(75vw,380px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-red-500/35 bg-[#141414] shadow-[0_20px_50px_rgba(229,9,20,0.22)]">
-                <div className="absolute -top-5 left-6 h-7 w-32 rounded-t-xl border-t border-red-500/30 bg-[#1f1f1f]" />
-                <div className="absolute inset-0 flex items-center justify-center text-xl font-black tracking-[0.25em] text-red-500/70">SHIPPED WORK</div>
-              </div>
-              <div ref={desktopFolderFrontRef} className="pointer-events-none absolute left-1/2 top-1/2 z-30 aspect-video w-[min(75vw,380px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border-t border-red-500/40 bg-[#1c1c1c] shadow-[0_-8px_24px_rgba(0,0,0,0.8)] [backface-visibility:hidden]">
-                <div className="absolute bottom-0 left-0 h-[82%] w-full rounded-b-3xl bg-[#1c1c1c]" />
-                <div className="absolute bottom-5 left-1/2 h-1.5 w-20 -translate-x-1/2 rounded-full bg-white/20" />
-              </div>
             </div>
 
             <div className="relative mt-10 h-[470px] overflow-hidden md:hidden">
-              <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 aspect-video w-[min(80vw,360px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-red-500/35 bg-[#141414] shadow-[0_20px_45px_rgba(229,9,20,0.2)]">
-                <div className="absolute -top-5 left-6 h-7 w-28 rounded-t-xl border-t border-red-500/30 bg-[#1f1f1f]" />
-                <div className="absolute inset-0 flex items-center justify-center text-lg font-black tracking-[0.2em] text-red-500/70">SHIPPED WORK</div>
-              </div>
               <div ref={mobileCarouselRef} className="absolute inset-x-0 top-1/2 z-20 flex -translate-y-1/2 snap-x snap-mandatory gap-5 overflow-x-auto px-[9vw] pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ pointerEvents: 'none' }}>
                 {projects.map((project, index) => (
                   <div key={`mobile-${project.id}`} ref={(element) => { mobileCardsRef.current[index] = element; }} className="w-[82vw] max-w-[390px] shrink-0 snap-center will-change-transform">
                     <ProjectCard project={project} number={index + 1} />
                   </div>
                 ))}
-              </div>
-              <div ref={mobileFolderFrontRef} className="pointer-events-none absolute left-1/2 top-1/2 z-30 aspect-video w-[min(80vw,360px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border-t border-red-500/40 bg-[#1c1c1c] shadow-[0_-8px_24px_rgba(0,0,0,0.8)] [backface-visibility:hidden]">
-                <div className="absolute bottom-0 left-0 h-[82%] w-full rounded-b-3xl bg-[#1c1c1c]" />
-                <div className="absolute bottom-5 left-1/2 h-1.5 w-20 -translate-x-1/2 rounded-full bg-white/20" />
               </div>
             </div>
           </>
