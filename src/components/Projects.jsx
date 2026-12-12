@@ -30,7 +30,7 @@ const ProjectCard = ({ project, number }) => (
     )}
 
     {project.websiteUrl && (
-      <a href={project.websiteUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex w-fit items-center gap-2 text-sm font-semibold text-red-300 transition-colors hover:text-white">
+      <a href={project.websiteUrl} target="_blank" rel="noreferrer" className="relative z-10 mt-4 inline-flex w-fit items-center gap-2 text-sm font-semibold text-red-300 transition-colors hover:text-white pointer-events-auto">
         Visit website <span aria-hidden="true">↗</span>
       </a>
     )}
